@@ -1,0 +1,11 @@
+{
+  "applinks": {
+    "apps": [],
+    "details": [
+      {
+        "appID": "8K376UUGR3.com.skyleg.app",
+        "paths": [ "/shared", "/shared/*", "/s", "/s/*" ]
+      }
+    ]
+  }
+}

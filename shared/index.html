@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Follow a flight · Angel's Wings</title>
+<meta name="apple-itunes-app" content="app-id=skyleg" />
+<!-- Messenger preview card -->
+<meta property="og:title" content="Follow my flight on Angel's Wings" />
+<meta property="og:description" content="Open to track the flight live, even offline." />
+<meta property="og:type" content="website" />
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+    background: #0A0913;
+    color: #F4F2FB;
+    display: flex; align-items: center; justify-content: center;
+    min-height: 100svh; padding: 24px;
+    background-image:
+      radial-gradient(60% 50% at 20% 0%, rgba(90,162,255,0.18), transparent 70%),
+      radial-gradient(50% 40% at 100% 20%, rgba(180,120,255,0.14), transparent 70%);
+  }
+  .card {
+    width: 100%; max-width: 420px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 28px;
+    padding: 28px 24px 24px;
+    backdrop-filter: blur(20px);
+    box-shadow: 0 24px 60px rgba(0,0,0,0.5);
+  }
+  .brand { display:flex; align-items:center; gap:8px; font-size:13px; letter-spacing:0.4px; color:#9FB6E8; font-weight:700; text-transform:uppercase; }
+  .brand .dot { width:8px; height:8px; border-radius:50%; background:#5AA2FF; box-shadow:0 0 12px #5AA2FF; }
+  .fn { font-size:15px; font-weight:700; color:#C9D6F2; margin-top:18px; }
+  .by { font-size:13px; color:#8A93AD; margin-top:2px; }
+  .route { display:flex; align-items:center; justify-content:center; gap:18px; margin:22px 0 6px; }
+  .iata { font-size:44px; font-weight:800; letter-spacing:1px; }
+  .plane { color:#5AA2FF; font-size:22px; transform:translateY(-2px); }
+  .cities { text-align:center; color:#A7B0C8; font-size:14px; }
+  .times { text-align:center; color:#7E879E; font-size:13px; margin-top:10px; }
+  .btn {
+    display:block; text-align:center; text-decoration:none;
+    margin-top:26px; padding:15px; border-radius:16px;
+    background:#5AA2FF; color:#06122B; font-weight:800; font-size:16px;
+  }
+  .btn:active { opacity:0.85; }
+  .hint { text-align:center; font-size:12px; color:#69718A; margin-top:14px; line-height:1.5; }
+  .skel { opacity:0.4; }
+</style>
+</head>
+<body>
+  <div class="card" id="card">
+    <div class="brand"><span class="dot"></span> Angel's Wings</div>
+    <div class="fn" id="fn">Loading flight…</div>
+    <div class="by" id="by"></div>
+    <div class="route"><span class="iata" id="o">—</span><span class="plane">✈</span><span class="iata" id="d">—</span></div>
+    <div class="cities" id="cities"></div>
+    <div class="times" id="times"></div>
+    <a class="btn" id="open" href="#">Open in Angel's Wings</a>
+    <div class="hint" id="hint">If nothing happens, install Angel's Wings, then tap the link again.</div>
+  </div>
+<script>
+  (function () {
+    function qp(name) {
+      var m = new RegExp('[?&]' + name + '=([^&]+)').exec(location.search);
+      return m ? decodeURIComponent(m[1]) : null;
+    }
+    var raw = qp('d');
+    var fnEl = document.getElementById('fn');
+    var openEl = document.getElementById('open');
+    // Always offer the app-scheme open as a fallback even if parsing fails.
+    if (raw) openEl.href = 'skyleg://shared?d=' + encodeURIComponent(raw);
+
+    function clock(iso, tz) {
+      try {
+        return new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: tz }).format(new Date(iso));
+      } catch (e) { return '--:--'; }
+    }
+    try {
+      var p = JSON.parse(raw);
+      document.getElementById('o').textContent = p.o.iata;
+      document.getElementById('d').textContent = p.d.iata;
+      fnEl.textContent = p.fn;
+      document.getElementById('by').textContent = p.by ? ('Shared by ' + p.by) : '';
+      document.getElementById('cities').textContent = p.o.city + ' → ' + p.d.city;
+      document.getElementById('times').textContent =
+        'Departs ' + clock(p.dep, p.o.tz) + ' ' + p.o.iata + ' · lands ' + clock(p.arr, p.d.tz) + ' ' + p.d.iata;
+      document.title = p.fn + ' · ' + p.o.iata + ' → ' + p.d.iata;
+    } catch (e) {
+      fnEl.textContent = 'Flight link';
+      document.getElementById('hint').textContent = 'Open this on the iPhone that has Angel’s Wings installed.';
+    }
+  })();
+</script>
+</body>
+</html>
